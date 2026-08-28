@@ -1,0 +1,50 @@
+{
+  "title": "LLM Gateway Overview",
+  "uid": "llm-gateway-overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Requests per second by provider",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(gateway_requests_total[1m])) by (provider)" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Fallback events by transition",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(gateway_provider_fallback_total[5m])) by (from_provider, to_provider)" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "p95 latency by provider",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(gateway_request_latency_seconds_bucket[5m])) by (le, provider))" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Rate limited / budget exceeded",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(gateway_rate_limited_total[5m])) by (team_id)", "legendFormat": "rate-limited {{team_id}}" },
+        { "expr": "sum(rate(gateway_budget_exceeded_total[5m])) by (team_id)", "legendFormat": "budget-exceeded {{team_id}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Tokens used by provider",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "sum(rate(gateway_tokens_total[5m])) by (provider, kind)" }
+      ]
+    }
+  ]
+}
