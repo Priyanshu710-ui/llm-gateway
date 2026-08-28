@@ -4,124 +4,111 @@
 
 ### One API. Multiple LLM Providers. Built-in Reliability.
 
-Route • Rate Limit • Budget • Fallback • Observe
+**Route • Rate Limit • Budget • Fallback • Observe**
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
-[![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/)
-[![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/)
-[![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge)](https://ollama.com/)
+<p>
+  <a href="https://github.com/Priyanshu710-ui/llm-gateway"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub"></a>
+  <a href="https://llm-gateway-nine.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel" alt="Live Demo"></a>
+  <a href="https://llm-gateway-nine.vercel.app/docs"><img src="https://img.shields.io/badge/API-Swagger%20Docs-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Swagger Docs"></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis">
+  <img src="https://img.shields.io/badge/Ollama-000000?style=for-the-badge" alt="Ollama">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana">
+</p>
 
 </div>
 
 ---
 
-## 🧠 What is this?
+## 🎯 What is an LLM Gateway?
 
-**LLM Gateway** is a production-oriented middleware layer that gives applications one consistent API for working with Large Language Models.
+**LLM Gateway** is a middleware layer between an application and Large Language Model providers.
 
-Instead of wiring your application directly to a single provider, the gateway handles the boring-but-important stuff in one place:
+Instead of building separate integrations for every provider, applications can send requests through one consistent API while the gateway handles routing, fallback, rate limiting, budget checks, and observability.
 
-- 🔀 Provider routing and fallback
-- ⚡ Per-team rate limiting
-- 💰 Daily budget tracking
-- 📊 Request, latency, and token metrics
-- ❤️ Health checks and API docs
-- 🐳 Docker-based local infrastructure
-
-The current local setup uses **Ollama + Llama 3.2** for zero-API-cost testing.
+> **One endpoint in your app. Smarter infrastructure behind it.**
 
 ---
 
-## 🏗️ Architecture
+## 🌐 Live Demo
+
+### 🚀 Production Deployment
+
+**[Open the LLM Gateway](https://llm-gateway-nine.vercel.app)**
+
+**[Open Swagger API Docs](https://llm-gateway-nine.vercel.app/docs)**
+
+> **Note:** The hosted Vercel demo is a deployment showcase for the FastAPI application. The complete local stack uses Ollama, Redis, Prometheus, and Grafana through Docker Compose.
+
+---
+
+## 🧠 Architecture
 
 ```text
-┌─────────────────┐
-│   Client / App  │
-└────────┬────────┘
-         │ OpenAI-style API
-         ▼
-┌─────────────────────────────┐
-│        FastAPI Gateway      │
-│                             │
-│  🔒 Rate Limiter            │
-│  💰 Budget Controller       │
-│  🔀 Provider Router         │
-│  📈 Metrics / Telemetry     │
-└───────┬───────────┬─────────┘
-        │           │
-        ▼           ▼
-   ┌────────┐   ┌──────────────┐
-   │ Redis  │   │ LLM Providers│
-   └────────┘   │              │
-                │ OpenAI       │
-                │ Anthropic    │
-                │ Ollama       │
-                └──────┬───────┘
-                       │
-                       ▼
-                 🤖 LLM Response
-                       │
-                       ▼
-               📊 Prometheus
-                       │
-                       ▼
-                  📈 Grafana
+                         ┌─────────────────────┐
+                         │     Client / App    │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │       FastAPI Gateway       │
+                    │                             │
+                    │  🔀 Provider Routing        │
+                    │  🔄 Automatic Fallback      │
+                    │  ⚡ Rate Limiting           │
+                    │  💰 Budget Control          │
+                    │  📊 Metrics + Telemetry     │
+                    └───────────┬───────┬─────────┘
+                                │       │
+                     ┌──────────┘       └───────────────┐
+                     ▼                                  ▼
+              ┌─────────────┐                    ┌───────────────┐
+              │    Redis    │                    │ LLM Providers │
+              │             │                    │               │
+              │ Rate Limit  │                    │   OpenAI      │
+              │ Budget Data │                    │   Anthropic   │
+              └─────────────┘                    │   Ollama      │
+                                                 └───────┬───────┘
+                                                         │
+                                                         ▼
+                                                ┌─────────────────┐
+                                                │  LLM Response   │
+                                                └────────┬────────┘
+                                                         │
+                                                         ▼
+                                                ┌─────────────────┐
+                                                │ Prometheus /    │
+                                                │    Grafana      │
+                                                └─────────────────┘
 ```
 
 ---
 
-## ✨ Key Features
+## ✨ Features
 
-| Feature | What it does |
+| Feature | Description |
 |---|---|
-| 🔀 **Provider Routing** | Chooses providers according to the requested order |
-| 🔄 **Automatic Fallback** | Tries the next provider when one fails |
-| ⚡ **Rate Limiting** | Enforces per-team request limits using Redis |
-| 💰 **Budget Tracking** | Tracks daily spend per team |
-| 🪙 **Local Zero-Cost Mode** | Run requests through Ollama without paid API calls |
-| 📊 **Prometheus Metrics** | Exposes request, latency, token, and rejection metrics |
-| 📈 **Grafana Dashboard** | Visualizes gateway health and traffic |
-| ❤️ **Health Endpoint** | Checks service and Redis health |
-| 📚 **Swagger UI** | Interactive API testing through `/docs` |
-| 🐳 **Docker Compose** | Runs the gateway stack locally |
+| 🔀 **Provider Routing** | Select providers in a configurable order |
+| 🔄 **Automatic Fallback** | Move to the next provider when one fails |
+| ⚡ **Per-Team Rate Limiting** | Redis-backed request limiting |
+| 💰 **Daily Budget Control** | Track and enforce team spending limits |
+| 🪙 **Zero-Cost Local Mode** | Run development requests through Ollama |
+| 📊 **Prometheus Metrics** | Track requests, latency, tokens and rejections |
+| 📈 **Grafana Dashboard** | Visualize gateway traffic and health |
+| ❤️ **Health Checks** | Monitor gateway and Redis connectivity |
+| 📚 **Swagger UI** | Interactive API testing with FastAPI docs |
+| 🐳 **Docker Compose** | Run the complete local stack with one command |
 
 ---
 
-## 🗂️ Project Structure
+## ⚡ Quick Start
 
-```text
-llm-gateway/
-├── app/
-│   ├── main.py                 # FastAPI application + API routes
-│   ├── config.py               # Environment/config loading
-│   ├── models.py               # Request/response schemas
-│   ├── router.py               # Provider routing + fallback logic
-│   ├── rate_limiter.py         # Redis token-bucket limiter
-│   ├── budget.py               # Per-team daily budget tracking
-│   ├── telemetry.py            # Prometheus metrics + tracing setup
-│   └── providers/
-│       ├── base.py
-│       ├── openai_provider.py
-│       ├── anthropic_provider.py
-│       └── ollama_provider.py
-├── grafana/
-│   └── provisioning/           # Auto-provisioned Grafana dashboard
-├── Dockerfile
-├── docker-compose.yml
-├── prometheus.yml
-├── requests.http
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
----
-
-## 🚀 Quick Start
-
-### 1. Clone the repository
+### 1. Clone
 
 ```bash
 git clone https://github.com/Priyanshu710-ui/llm-gateway.git
@@ -130,17 +117,19 @@ cd llm-gateway
 
 ### 2. Configure environment
 
-```bash
+Windows:
+
+```powershell
 copy .env.example .env
 ```
 
-On macOS/Linux:
+macOS / Linux:
 
 ```bash
 cp .env.example .env
 ```
 
-For the local zero-cost setup, keep Ollama enabled and use:
+For local, zero-cost development:
 
 ```env
 DEFAULT_PROVIDER_ORDER=ollama
@@ -148,7 +137,7 @@ OLLAMA_BASE_URL=http://localhost:11434
 OTEL_SDK_DISABLED=true
 ```
 
-### 3. Install an Ollama model
+### 3. Install Ollama model
 
 ```bash
 ollama pull llama3.2
@@ -156,7 +145,7 @@ ollama pull llama3.2
 
 Make sure Ollama is running.
 
-### 4. Start the stack
+### 4. Start everything
 
 ```bash
 docker compose up --build
@@ -167,7 +156,7 @@ docker compose up --build
 | Service | URL |
 |---|---|
 | 🚀 Gateway | http://localhost:8000 |
-| 📚 Swagger UI | http://localhost:8000/docs |
+| 📚 Swagger | http://localhost:8000/docs |
 | ❤️ Health | http://localhost:8000/health |
 | 📊 Metrics | http://localhost:8000/metrics |
 | 🔥 Prometheus | http://localhost:9090 |
@@ -175,14 +164,19 @@ docker compose up --build
 
 ---
 
-## 🧪 API Example
+## 📡 API
 
 ### `POST /v1/chat/completions`
 
-Headers:
+Required header:
 
 ```text
 X-Team-Id: team-priyanshu
+```
+
+Optional headers:
+
+```text
 X-Rate-Limit-Per-Min: 60
 X-Daily-Budget-Usd: 10
 ```
@@ -200,9 +194,7 @@ Request:
   ],
   "max_tokens": 150,
   "temperature": 0.3,
-  "provider_order": [
-    "ollama"
-  ]
+  "provider_order": ["ollama"]
 }
 ```
 
@@ -216,9 +208,7 @@ Example response:
   "prompt_tokens": 66,
   "completion_tokens": 103,
   "estimated_cost_usd": 0,
-  "fallback_chain": [
-    "ollama"
-  ]
+  "fallback_chain": ["ollama"]
 }
 ```
 
@@ -226,21 +216,23 @@ Example response:
 
 ## ⚡ Rate Limiting Demo
 
-The gateway supports a per-team rate limit using Redis.
-
-For example:
+Set:
 
 ```text
 X-Rate-Limit-Per-Min: 2
 ```
 
-Two requests can pass within the configured window. Additional requests are rejected with:
+Then send requests rapidly for the same team.
+
+Expected behavior:
 
 ```text
-429 Too Many Requests
+Request 1  → 200 OK ✅
+Request 2  → 200 OK ✅
+Request 3  → 429 Too Many Requests 🚫
 ```
 
-Example:
+Example rejection:
 
 ```json
 {
@@ -252,61 +244,63 @@ Example:
 
 ## 🔄 Provider Fallback
 
-A request can specify an ordered provider chain:
+You can define an ordered provider chain:
 
 ```json
-"provider_order": [
-  "openai",
-  "anthropic",
-  "ollama"
-]
+{
+  "provider_order": [
+    "openai",
+    "anthropic",
+    "ollama"
+  ]
+}
 ```
 
-If a provider fails, the router moves to the next available provider and returns the provider that ultimately served the request.
+If a provider fails, the gateway attempts the next provider and reports the provider that ultimately served the request.
 
-This makes the gateway more resilient than calling a single provider directly.
+This provides resilience while keeping the client integration unchanged.
 
 ---
 
 ## 💰 Budget Control
 
-Each team can have a daily spend limit.
+Each team can have a configurable daily budget.
 
-The gateway checks the budget **before** routing a request and records the estimated spend after a successful response.
+The gateway checks the budget before routing and records estimated spend after a successful request.
 
-For local Ollama requests:
+For local Ollama inference:
 
 ```text
 estimated_cost_usd = 0
 ```
 
-That makes Ollama a useful development and demonstration backend without requiring paid model APIs.
+This makes the project easy to demonstrate without requiring paid LLM API calls.
 
 ---
 
 ## 📊 Observability
 
-Prometheus metrics are exposed at:
+Prometheus metrics are available at:
 
 ```text
 GET /metrics
 ```
 
-The gateway records metrics for areas such as:
+Tracked metrics include:
 
 - Total requests
 - Request latency
-- Successful / failed requests
 - Provider usage
+- Successful / failed requests
 - Token usage
 - Rate-limit rejections
 - Budget rejections
 
-Grafana is pre-provisioned for local dashboarding.
+Grafana is pre-provisioned for local visualization.
 
 ---
 
-## ❤️ Health Check
+## 🩺 Health Check
 
 ```text
 GET /health
@@ -323,7 +317,74 @@ Example:
 
 ---
 
-## 🛠️ Development Without Docker
+## 🗂️ Project Structure
+
+```text
+llm-gateway/
+│
+├── app/
+│   ├── main.py                    # FastAPI app + routes
+│   ├── config.py                  # Environment configuration
+│   ├── models.py                  # Request / response models
+│   ├── router.py                  # Routing + fallback
+│   ├── rate_limiter.py            # Redis token-bucket limiter
+│   ├── budget.py                  # Daily budget tracking
+│   ├── telemetry.py               # Prometheus / tracing
+│   └── providers/
+│       ├── base.py
+│       ├── openai_provider.py
+│       ├── anthropic_provider.py
+│       └── ollama_provider.py
+│
+├── api/
+│   └── index.py                   # Vercel entry point
+│
+├── grafana/
+│   └── provisioning/              # Dashboard + datasource config
+│
+├── Dockerfile
+├── docker-compose.yml
+├── prometheus.yml
+├── requirements.txt
+├── requests.http
+├── .env.example
+├── vercel.json
+└── README.md
+```
+
+---
+
+## 🔐 Security
+
+- Never commit `.env` or API keys.
+- Use authentication before exposing the gateway publicly.
+- Store provider keys only in environment variables / secret stores.
+- Replace local Redis and Ollama endpoints with hosted services for production.
+
+---
+
+## ☁️ Deployment
+
+### Vercel
+
+The FastAPI application includes a Vercel entry point and configuration.
+
+For a fully remote production setup, local dependencies must be replaced by reachable hosted services:
+
+```text
+localhost:6379   → Managed / hosted Redis
+localhost:11434  → Hosted LLM provider
+Prometheus       → Hosted monitoring
+Grafana          → Hosted dashboarding
+```
+
+### Docker
+
+The local Docker Compose stack is the recommended way to reproduce the complete development environment.
+
+---
+
+## 🧪 Development Without Docker
 
 Create a virtual environment:
 
@@ -337,7 +398,7 @@ Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-macOS/Linux:
+macOS / Linux:
 
 ```bash
 source .venv/bin/activate
@@ -349,38 +410,11 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Start Redis separately, configure `.env`, then run:
+Then start Redis and Ollama separately and run:
 
 ```bash
 uvicorn app.main:app --reload
 ```
-
----
-
-## 🔐 Security Notes
-
-- Never commit `.env` or API keys.
-- Add authentication before exposing the gateway publicly.
-- Treat provider API keys as secrets.
-- For production, replace local Redis/Ollama endpoints with reachable managed services.
-- Review provider pricing in the provider modules before using the budget tracker for real billing.
-
----
-
-## ☁️ Vercel Deployment Note
-
-The FastAPI application can be adapted for Vercel deployment, but the local Docker stack is **not** a drop-in hosted architecture.
-
-The following local dependencies need hosted equivalents for a fully remote deployment:
-
-```text
-localhost:6379  → hosted Redis
-localhost:11434  → hosted / remotely reachable LLM provider
-Prometheus       → hosted monitoring solution
-Grafana          → hosted dashboarding solution
-```
-
-The current Docker Compose setup is intentionally optimized for local development and demonstration.
 
 ---
 
@@ -394,43 +428,22 @@ The current Docker Compose setup is intentionally optimized for local developmen
 - [x] Prometheus metrics
 - [x] Grafana provisioning
 - [x] Ollama local inference
-- [ ] API-key/JWT authentication
+- [x] Vercel-compatible entry point
+- [ ] API-key / JWT authentication
 - [ ] Streaming responses
 - [ ] Request caching
 - [ ] Provider health scoring
-- [ ] Hosted production deployment
-
----
-
-## ⭐ Why this project?
-
-Modern AI applications often depend on multiple model providers. That creates problems around reliability, cost, throttling, monitoring, and provider-specific integrations.
-
-**LLM Gateway centralizes those concerns behind a single API.**
-
-```text
-One API
-   ↓
-Multiple Providers
-   ↓
-Safer Limits
-   ↓
-Controlled Costs
-   ↓
-Better Observability
-   ↓
-More Reliable AI Applications 🚀
-```
+- [ ] Fully hosted production architecture
 
 ---
 
 ## 👨‍💻 Author
 
-**Priyanshu**
+### Priyanshu
 
-GitHub: https://github.com/Priyanshu710-ui
+**GitHub:** [Priyanshu710-ui](https://github.com/Priyanshu710-ui)
 
-Repository: https://github.com/Priyanshu710-ui/llm-gateway
+**Project:** [LLM Gateway](https://github.com/Priyanshu710-ui/llm-gateway)
 
 ---
 
@@ -438,6 +451,6 @@ Repository: https://github.com/Priyanshu710-ui/llm-gateway
 
 ### ⭐ Star the repository if you find it useful!
 
-**Built with FastAPI • Redis • Ollama • Prometheus • Grafana**
+Built with **FastAPI • Redis • Ollama • Prometheus • Grafana**
 
 </div>
